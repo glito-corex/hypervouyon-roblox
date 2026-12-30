@@ -5,9 +5,9 @@ Client alternatif inspiré de Roblox, écrit en Rust. Projet indépendant, sans 
 ## État actuel
 
 - `hv_modele` : hiérarchie d'objets (`game`, `Workspace`, `Players`, `Folder`, `Model`, `Part`), testée.
-- `hv_client` : programme qui crée un monde et affiche son arbre dans la console.
+- `hv_client` : programme qui ouvre la scène de départ.
 
-Pas encore de 3D, de scripts Luau ni de physique.
+`hv_rendu` affiche les `Part` du `Workspace` avec Bevy. Pas encore de scripts Luau ni de physique.
 
 ## Commandes
 

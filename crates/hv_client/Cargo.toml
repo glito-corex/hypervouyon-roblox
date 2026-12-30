@@ -5,3 +5,4 @@ edition.workspace = true
 
 [dependencies]
 hv_modele = { path = "../hv_modele" }
+hv_rendu = { path = "../hv_rendu" }

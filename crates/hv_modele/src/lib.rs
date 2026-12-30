@@ -251,6 +251,22 @@ impl Monde {
             .find(|&e| self.get(e).is_some_and(|i| i.nom == nom))
     }
 
+    /// Toutes les `Part` descendantes du `Workspace`, les seules à être visibles.
+    pub fn parts_du_workspace(&self) -> Vec<(Id, &Part)> {
+        let mut parts = Vec::new();
+        let mut a_visiter = vec![self.workspace];
+        while let Some(id) = a_visiter.pop() {
+            let Some(instance) = self.get(id) else {
+                continue;
+            };
+            if let Classe::Part(part) = &instance.classe {
+                parts.push((id, part));
+            }
+            a_visiter.extend(&instance.enfants);
+        }
+        parts
+    }
+
     fn allouer(&mut self, classe: Classe, nom: &str) -> Id {
         let instance = Instance {
             nom: nom.to_string(),
@@ -343,6 +359,19 @@ mod tests {
         assert!(m.get(nouveau).is_some());
         assert!(m.get(part).is_none());
         assert!(m.get(modele).is_none());
+    }
+
+    #[test]
+    fn seules_les_parts_du_workspace_sont_visibles() {
+        let mut m = Monde::new();
+        let modele = m.creer(Classe::Model).unwrap();
+        let part = m.creer(Classe::Part(Part::default())).unwrap();
+        m.definir_parent(part, Some(modele)).unwrap();
+        assert!(m.parts_du_workspace().is_empty());
+
+        m.definir_parent(modele, Some(m.workspace())).unwrap();
+        assert_eq!(m.parts_du_workspace().len(), 1);
+        assert_eq!(m.parts_du_workspace()[0].0, part);
     }
 
     #[test]

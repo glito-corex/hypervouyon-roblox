@@ -1,30 +1,33 @@
-//! Point d'entrée du client. Pour l'instant : crée un monde et affiche son arbre.
+//! Point d'entrée du client : construit une scène de départ et ouvre la fenêtre.
 
-use hv_modele::{Classe, Erreur, Id, Monde, Part};
+use hv_modele::{Classe, Color3, Erreur, Monde, Part, Vector3};
 
 fn main() -> Result<(), Erreur> {
-    let mut monde = Monde::new();
-
-    let maison = monde.creer(Classe::Model)?;
-    if let Some(instance) = monde.get_mut(maison) {
-        instance.nom = "Maison".to_string();
-    }
-    monde.definir_parent(maison, Some(monde.workspace()))?;
-
-    let sol = monde.creer(Classe::Part(Part::default()))?;
-    monde.definir_parent(sol, Some(maison))?;
-
-    afficher(&monde, monde.racine(), 0);
+    hv_rendu::lancer(scene_de_depart()?);
     Ok(())
 }
 
-fn afficher(monde: &Monde, id: Id, niveau: usize) {
-    let Some(instance) = monde.get(id) else {
-        return;
-    };
-    let retrait = "  ".repeat(niveau);
-    println!("{retrait}{} ({})", instance.nom, instance.classe.nom());
-    for &enfant in instance.enfants() {
-        afficher(monde, enfant, niveau + 1);
+fn scene_de_depart() -> Result<Monde, Erreur> {
+    let mut monde = Monde::new();
+    let workspace = monde.workspace();
+
+    // (position, taille, couleur)
+    let parts = [
+        ([0.0, -0.5, 0.0], [40.0, 1.0, 40.0], [0.3, 0.55, 0.25]),
+        ([-6.0, 2.0, 0.0], [4.0, 4.0, 4.0], [0.8, 0.2, 0.2]),
+        ([2.0, 1.0, 4.0], [6.0, 2.0, 2.0], [0.15, 0.4, 0.85]),
+        ([7.0, 4.0, -5.0], [2.0, 8.0, 2.0], [0.95, 0.75, 0.15]),
+    ];
+
+    for ([x, y, z], [sx, sy, sz], [r, g, b]) in parts {
+        let part = monde.creer(Classe::Part(Part {
+            position: Vector3::new(x, y, z),
+            size: Vector3::new(sx, sy, sz),
+            color: Color3 { r, g, b },
+            anchored: true,
+        }))?;
+        monde.definir_parent(part, Some(workspace))?;
     }
+
+    Ok(monde)
 }

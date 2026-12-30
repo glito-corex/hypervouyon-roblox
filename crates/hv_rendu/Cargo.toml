@@ -1,0 +1,18 @@
+[package]
+name = "hv_rendu"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+hv_modele = { path = "../hv_modele" }
+# Seulement les fonctions utiles : ni audio, ni 2D, ni interface pour l'instant
+bevy = { version = "0.20.1", default-features = false, features = [
+    "std",
+    "default_app",
+    "multi_threaded",
+    "bevy_winit",
+    "3d_api",
+    "bevy_render",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+] }
