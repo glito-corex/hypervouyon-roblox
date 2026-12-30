@@ -1,0 +1,39 @@
+name: Compilation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Installer Rust
+        run: |
+          rustup toolchain install stable --profile minimal -c clippy -c rustfmt
+          rustup default stable
+
+      - name: Vérifier le format
+        run: cargo fmt --all --check
+
+      - name: Analyser le code
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Tester
+        run: cargo test --workspace --locked
+
+      - name: Compiler
+        run: cargo build --release --locked
+
+      - name: Publier l'exécutable
+        uses: actions/upload-artifact@v7
+        with:
+          name: hypervouyon-windows
+          path: target/release/hv_client.exe
+          if-no-files-found: error

@@ -1,0 +1,6 @@
+[package]
+name = "hv_modele"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

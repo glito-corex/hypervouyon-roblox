@@ -1,0 +1,7 @@
+[package]
+name = "hv_client"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+hv_modele = { path = "../hv_modele" }
